@@ -1,10 +1,10 @@
-This projects attempt to reproduce an NPE whe using an "upload" task.
+This projects attempt to reproduce an NPE whe using the deploy task.
 
-Since there is no upload task, i assume that the user meant the deploy task.
+To run the example showcasing the issue:
 
-To run the example:
+run `ant -f bug.xml`
 
-run `ant`
+the build.xml is a possible workaround
 
 Tested with ant 1.10.14
 

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project basedir="." default="deploy-maven"
+         xmlns:resolver="antlib:org.apache.maven.resolver.ant">
+
+  <path id="maven.path">
+    <fileset dir="lib">
+      <include name="maven-resolver-ant-tasks-1.6.0-uber.jar" />
+    </fileset>
+  </path>
+  <!-- define the maven resolver ant tasks types and tasks -->
+  <!-- Added typedefs so Ant can locate and load the antlib definitions from the provided jar -->
+  <typedef resource="org/apache/maven/resolver/ant/antlib.xml"
+           uri="antlib:org.apache.maven.resolver.ant"
+           classpathref="maven.path" />
+
+
+  <target name="deploy-maven"
+          description="deploy snapshot version to Maven snapshot repository (build jars only, skip javadoc/deploy zips)">
+    <property name="ossrh-snapshots-repository-url"
+              value="https://central.sonatype.com/repository/maven-snapshots/" />
+    <property name="ossrh-staging-repository-url"
+              value="https://ossrh-staging-api.central.sonatype.com" />
+
+    <!-- there server id in the Maven settings.xml -->
+    <property name="ossrh-server-id" value="ossrh" />
+    <property name="jar.libs" value="lib/maven-resolver-ant-tasks-1.6.0-uber.jar" />
+    <resolver:deploy>
+      <resolver:artifact file="${jar.libs}">
+        <resolver:pom file="lib/minimal-example.pom" />
+      </resolver:artifact>
+      <resolver:snapshotrepo refid="Snapshots"/>
+    </resolver:deploy>
+  </target>
+</project>
