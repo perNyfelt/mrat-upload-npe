@@ -1,0 +1,48 @@
+<project name="MavenResolverAntTaskBug" default="do-upload"
+         xmlns:resolver="antlib:org.apache.maven.resolver.ant">
+
+  <property name="repoPath" value="/tmp/test-upload-repo"/>
+  <property name="project.distrepo.url" value="file://${repoPath}"/>
+  <property name="target.dir" value="${basedir}/target"/>
+  <property name="artifact.file" value="${target.dir}/dummy-artifact.jar"/>
+  <property name="temp.dir" value="${target.dir}/temp"/>
+  <property name="temp.content.file" value="${temp.dir}/content.txt"/>
+  <property name="pomFile" value="${target.dir}/pom.xml"/>
+
+  <path id="resolver.classpath">
+    <fileset dir="lib" includes="*.jar"/>
+  </path>
+
+  <taskdef uri='antlib:org.apache.maven.resolver.ant' resource="org/apache/maven/resolver/ant/antlib.xml" classpathref="resolver.classpath"/>
+
+  <resolver:remoterepo id="distrepo" url="${project.distrepo.url}" type="default" releases="true" snapshots="true" updates="always" checksums="fail"/>
+
+  <target name="prepare">
+    <mkdir dir="${repoPath}"/>
+    <mkdir dir="${temp.dir}"/>
+    <echo file="${temp.content.file}" append="false">
+      This is a test artifact content.
+    </echo>
+    <jar destfile="${artifact.file}">
+      <fileset dir="${temp.dir}">
+        <include name="content.txt"/>
+      </fileset>
+    </jar>
+  </target>
+
+  <target name="do-upload" depends="prepare">
+    <echo message="Attempting to upload with a minimal project POM..."/>
+    <resolver:createPom pomTarget='${pomFile}'
+                        groupId="org.mygroup"
+                        artifactId="mrat-upload-npe"
+                        version='1.0-SNAPSHOT'/>
+    <resolver:deploy remotereporef="distrepo">
+        <resolver:artifact file="${artifact.file}"/>
+    </resolver:deploy>
+
+  </target>
+
+  <target name="clean">
+    <delete dir="${target.dir}"/>
+  </target>
+</project>
